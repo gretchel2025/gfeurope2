@@ -20,7 +20,12 @@ test.describe('public deployment smoke', () => {
 		).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Mabuhay and welcome!' })).toBeVisible();
 		await expect(page.getByText(/every third Sunday of the month/i)).toBeVisible();
-		await expect(page.getByRole('heading', { name: /gathering calendar/i })).toBeVisible();
+		await expect(
+			page
+				.locator('main > section')
+				.first()
+				.getByRole('heading', { name: /gathering calendar/i })
+		).toBeVisible();
 		await expect(page.locator('time[datetime^="2027-"]')).toHaveCount(12);
 		await expect(page.getByText('Bayernallee 28')).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Sunday Mass' })).toBeVisible();

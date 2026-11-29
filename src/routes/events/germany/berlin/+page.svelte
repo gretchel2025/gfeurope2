@@ -46,6 +46,17 @@
 		</div>
 	</header>
 
+	<section class="calendar inner" aria-labelledby="calendar-title">
+		<h2 id="calendar-title">{calendarYear} gathering calendar</h2>
+		<ol class="months" aria-label={'Gathering dates in ' + calendarYear}>
+			{#each gatheringDates as date}
+				<li>
+					<time datetime={date.toISOString().slice(0, 10)}>{formatDate.format(date)}</time>
+				</li>
+			{/each}
+		</ol>
+	</section>
+
 	<section class="venue inner" aria-labelledby="venue-title">
 		<div class="venue-header">
 			<div>
@@ -88,17 +99,6 @@
 		</div>
 	</section>
 
-	<section class="calendar inner" aria-labelledby="calendar-title">
-		<h2 id="calendar-title">{calendarYear} gathering calendar</h2>
-		<ol class="months" aria-label={'Gathering dates in ' + calendarYear}>
-			{#each gatheringDates as date}
-				<li>
-					<time datetime={date.toISOString().slice(0, 10)}>{formatDate.format(date)}</time>
-				</li>
-			{/each}
-		</ol>
-	</section>
-
 	<footer class="affiliation inner">
 		<p>
 			{berlinCommunity.name} is part of The Feast, a gathering of the Light of Jesus Family founded by
@@ -122,7 +122,7 @@
 	}
 
 	.intro {
-		padding-block: clamp(3rem, 8vw, 6rem);
+		padding-block: clamp(2.75rem, 6vw, 4.75rem);
 		color: #fffaf4;
 		background:
 			radial-gradient(ellipse at 87% 16%, #c6383e 0, transparent 58%),
@@ -174,7 +174,8 @@
 	}
 
 	.venue {
-		padding-top: clamp(2.75rem, 7vw, 4.5rem);
+		padding-block: clamp(2.75rem, 6vw, 4rem);
+		border-top: 1px solid #ead9d2;
 	}
 
 	.venue-header {
@@ -264,7 +265,7 @@
 	}
 
 	.calendar {
-		padding-block: clamp(2.75rem, 7vw, 5rem);
+		padding-block: clamp(2.5rem, 5vw, 3.75rem);
 	}
 
 	h2 {
