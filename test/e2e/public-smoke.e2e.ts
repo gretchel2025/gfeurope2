@@ -14,15 +14,32 @@ test.describe('public deployment smoke', () => {
 		await page.goto('/?utm_source=smoke');
 
 		await expect(page).toHaveURL(/\/events\/germany\/berlin\?utm_source=smoke$/);
-		await expect(page.getByRole('heading', { name: 'Feast Light Berlin-Spandau' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'The Feast Light Spandau' })).toBeVisible();
+		await expect(
+			page.getByText(/international, English-speaking Catholic community in Berlin/)
+		).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Mabuhay and welcome!' })).toBeVisible();
+		await expect(page.getByText(/every third Sunday of the month/i)).toBeVisible();
 		await expect(page.getByRole('heading', { name: /gathering calendar/i })).toBeVisible();
+		await expect(page.locator('time[datetime^="2027-"]')).toHaveCount(12);
+		await expect(page.getByText('Bayernallee 28')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Sunday Mass' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Visit the parish website' })).toHaveAttribute(
+			'href',
+			'https://www.heiliggeist-berlin.de/'
+		);
+		await expect(page.getByRole('link', { name: 'Get directions on Google Maps' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'feast.ph' })).toHaveAttribute(
+			'href',
+			'https://feast.ph/'
+		);
 	});
 
 	test('events index lists registered public events', async ({ page }) => {
 		await page.goto('/events');
 
 		await expect(page.getByRole('heading', { name: 'Grand Feast Europe Events' })).toBeVisible();
-		await expect(page.getByRole('link', { name: /Feast Light Berlin-Spandau/ })).toHaveAttribute(
+		await expect(page.getByRole('link', { name: /The Feast Light Spandau/ })).toHaveAttribute(
 			'href',
 			'/events/germany/berlin'
 		);

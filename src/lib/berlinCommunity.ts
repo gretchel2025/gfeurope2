@@ -1,6 +1,13 @@
 export const berlinCommunity = {
 	path: '/events/germany/berlin',
-	name: 'Feast Light Berlin-Spandau',
-	location: 'Berlin-Spandau, Germany',
-	calendarYear: 2027
+	name: 'The Feast Light Spandau',
+	location: 'Berlin, Germany',
+	identity: 'an international, English-speaking Catholic community in Berlin',
+	calendarYear: 2027,
+	venue: {
+		name: 'Jugendheim at Heilig-Geist-Kirche',
+		churchName: 'Church of the Holy Spirit',
+		street: 'Bayernallee 28',
+		city: '14052 Berlin, Germany'
+	}
 } as const;

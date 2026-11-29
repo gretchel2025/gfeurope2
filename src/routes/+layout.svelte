@@ -117,7 +117,7 @@
 <svelte:head>
 	<title>
 		{isBerlinCommunityPage
-			? berlinCommunity.name + ' | Filipino Catholic Community in Berlin'
+			? berlinCommunity.name + ' | International Catholic Community in Berlin'
 			: 'Grand Feast Europe'}
 	</title>
 </svelte:head>
