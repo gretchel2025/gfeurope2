@@ -13,6 +13,7 @@ test sends, site availability checks, or command-only housekeeping.
   Expanded search metadata to public event FAQs, merchandise, terms, and privacy pages.
 - Resumed the paused 77 Labs Test Supabase project so the staging app could run
   its release checks.
+- Restored the grandfeasteu Data API schema setting on 77 Labs Test for staging verification.
 
 ## 2026-09-24
 
