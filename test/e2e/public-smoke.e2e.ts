@@ -34,6 +34,10 @@ test.describe('public deployment smoke', () => {
 			'https://www.heiliggeist-berlin.de/'
 		);
 		await expect(page.getByRole('link', { name: 'Get directions on Google Maps' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Message us on Messenger' })).toHaveAttribute(
+			'href',
+			'https://m.me/61591730777456'
+		);
 		await expect(page.getByRole('link', { name: 'feast.ph' })).toHaveAttribute(
 			'href',
 			'https://feast.ph/'

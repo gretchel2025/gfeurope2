@@ -79,7 +79,10 @@
 					{venue.city}
 				</address>
 			</div>
-			<a class="directions" href={directionsUrl}>Get directions on Google Maps</a>
+			<div class="venue-actions">
+				<a class="directions" href={directionsUrl}>Get directions on Google Maps</a>
+				<a class="messenger" href={berlinCommunity.messengerUrl}>Message us on Messenger</a>
+			</div>
 		</div>
 		<div class="venue-media">
 			<figure>
@@ -244,18 +247,37 @@
 		color: var(--feast-ink);
 	}
 
-	.directions {
-		display: inline-block;
+	.venue-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.venue-actions a {
 		padding: 0.75rem 1rem;
+		border: 1px solid transparent;
 		border-radius: 0.5rem;
-		background: var(--feast-coral);
 		color: var(--feast-ink);
 		font-size: 0.9rem;
 		font-weight: 700;
+		text-align: center;
+	}
+
+	.directions {
+		background: var(--feast-coral);
 	}
 
 	.directions:hover {
 		background: #f37576;
+	}
+
+	.messenger {
+		border-color: var(--feast-line);
+		background: var(--feast-panel);
+	}
+
+	.messenger:hover {
+		background: var(--feast-line);
 	}
 
 	.venue-media {
