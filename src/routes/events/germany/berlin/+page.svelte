@@ -32,28 +32,31 @@
 <main class="berlin-page">
 	<div class="page-grid">
 		<header class="intro">
-			<img
-				class="community-logo"
-				src={berlinCommunity.logoPath}
-				alt="The Feast Light Spandau logo"
-				width="938"
-				height="938"
-			/>
-			<h1>{berlinCommunity.name}</h1>
-			<p class="location">{berlinCommunity.location}</p>
+			<div class="intro-heading">
+				<h1>{berlinCommunity.name}</h1>
+				<img
+					class="community-logo"
+					src={berlinCommunity.logoPath}
+					alt="The Feast Light Spandau logo"
+					width="938"
+					height="938"
+				/>
+				<p class="location">{berlinCommunity.location}</p>
+			</div>
 
 			<div class="welcome">
 				<h2>Mabuhay and welcome!</h2>
 				<p>
-					We’re {berlinCommunity.identity} with Filipino roots. New to Germany or Berlin born? Come for
-					prayer, worship, and a shared meal. Come solo, bring a friend, or make it a family Sunday.
+					We’re {berlinCommunity.identity} with Filipino roots. Whether you’ve just moved here or Berlin
+					already feels like home, come for prayer, worship, and a shared meal. Come solo or bring someone
+					along.
 				</p>
 			</div>
 
 			<div class="intro-actions">
-				<a class="button button-primary" href="#calendar"
-					>See the dates <span aria-hidden="true">↓</span></a
-				>
+				<a class="button button-primary" href="#calendar">
+					See the {calendarYear} dates <span aria-hidden="true">↓</span>
+				</a>
 				<p class="meeting">
 					Every third Sunday of the month<br />
 					<strong><time datetime="13:00">1:00 PM</time> Berlin time</strong>
@@ -78,14 +81,14 @@
 		<figure class="venue-photo">
 			<img src={venue.photoPath} alt={venue.photoAlt} width="1280" height="1036" loading="lazy" />
 			<figcaption>
-				<strong>Heilig-Geist-Kirche</strong>
+				<strong>Heilig-Geist-Kirche in Berlin-Westend</strong>
 				<span>Church entrance photographed by Bodo Kubrak</span>
 			</figcaption>
 		</figure>
 
 		<section class="venue" aria-labelledby="venue-title">
 			<div class="venue-info">
-				<h2 id="venue-title">Come hang out with us</h2>
+				<h2 id="venue-title">Come meet us in Berlin</h2>
 				<address>
 					<strong>{venue.name}</strong><br />
 					{venue.churchName}<br />
@@ -130,13 +133,13 @@
 			</a>
 		</section>
 
-		<footer class="affiliation">
-			<div>
-				<h2>The Feast in Berlin</h2>
+		<div class="affiliation">
+			<section aria-labelledby="about-feast-title">
+				<h2 id="about-feast-title">The Feast in Berlin, Germany</h2>
 				<p>
 					{berlinCommunity.name} is part of The Feast, a Catholic prayer gathering of the Light of Jesus
-					Family, founded by Bro. Bo Sanchez in the Philippines. If you’re looking for a Filipino community
-					in Berlin, we’d love to meet you.
+					Family, founded in the Philippines by Bro. Bo Sanchez. Join us to meet people in Berlin and
+					connect with the wider Filipino community in Germany.
 				</p>
 				<nav aria-label="More about The Feast">
 					<a class="button button-primary" href="https://feast.ph/">
@@ -146,8 +149,8 @@
 						Grand Feast Europe events <span aria-hidden="true">→</span>
 					</a>
 				</nav>
-			</div>
-			<div>
+			</section>
+			<footer>
 				<h2>Stay connected</h2>
 				<nav class="social-links" aria-label="Feast Light Spandau social links">
 					<a class="button button-secondary" href={berlinCommunity.facebookUrl}>
@@ -170,8 +173,8 @@
 						<span>Message us</span>
 					</a>
 				</nav>
-			</div>
-		</footer>
+			</footer>
+		</div>
 	</div>
 </main>
 
@@ -215,11 +218,19 @@
 		background: var(--feast-surface);
 	}
 
+	.intro-heading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 8.25vw, 7.5rem);
+		grid-template-areas: 'title logo' 'location .';
+		align-items: center;
+		gap: 0.55rem clamp(0.65rem, 1.8vw, 1.5rem);
+	}
+
 	.community-logo {
 		display: block;
-		width: clamp(4.65rem, 8vw, 6.65rem);
+		grid-area: logo;
+		width: 100%;
 		height: auto;
-		margin: -0.45rem 0 0.9rem -0.45rem;
 	}
 
 	.social-links .button {
@@ -240,8 +251,9 @@
 	}
 
 	h1 {
+		grid-area: title;
 		max-width: 14ch;
-		font-size: clamp(2.55rem, 5.65vw, 5.35rem);
+		font-size: clamp(1.9rem, 4.3vw, 4rem);
 		font-weight: 850;
 		letter-spacing: -0.068em;
 		line-height: 0.99;
@@ -249,7 +261,7 @@
 	}
 
 	.location {
-		margin-top: 0.65rem;
+		grid-area: location;
 		color: var(--feast-red-ink);
 		font-size: 0.96rem;
 		font-weight: 700;
@@ -546,6 +558,10 @@
 	}
 
 	@media (max-width: 36rem) {
+		h1 {
+			font-size: clamp(1.6rem, 7.25vw, 2.65rem);
+		}
+
 		.months {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}

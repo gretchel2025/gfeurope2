@@ -10,7 +10,7 @@
 		type PublicEventNavTarget,
 		type PublicEventPageConfig
 	} from '$lib/publicEvents';
-	import { publicPageSeo, publicSiteOrigin } from '$lib/publicSeo';
+	import { getPublicPageSeo, publicSiteOrigin } from '$lib/publicSeo';
 	import '../app.css';
 
 	type AdminThemeEvent = {
@@ -96,7 +96,8 @@
 		$page.url.pathname === '/signin';
 	$: isEventsIndex = $page.url.pathname === '/events';
 	$: isBerlinCommunityPage = $page.route.id === berlinCommunity.path;
-	$: seo = $page.status < 400 ? publicPageSeo[$page.url.pathname] : undefined;
+	$: seo =
+		$page.status < 400 ? getPublicPageSeo($page.url.pathname, $page.params.event_id) : undefined;
 	$: canonicalUrl = publicSiteOrigin + $page.url.pathname;
 	$: isPreviewHost =
 		$page.url.hostname !== 'grandfeast.eu' && $page.url.hostname !== 'www.grandfeast.eu';

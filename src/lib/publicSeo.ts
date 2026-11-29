@@ -1,5 +1,6 @@
 import { berlinCommunity } from '$lib/berlinCommunity';
 import { publicRoutes } from '$lib/navigation/adminRoutes';
+import { getPublicEventPage } from '$lib/publicEvents';
 
 export const publicSiteOrigin = 'https://grandfeast.eu';
 
@@ -11,7 +12,7 @@ type PublicPageSeo = {
 
 const berlinTitle = 'The Feast Light Spandau | Catholic Community in Berlin';
 const berlinDescription =
-	'Join The Feast Light Spandau, an international, English-speaking Catholic community with Filipino roots in Berlin, Germany. We gather every third Sunday.';
+	'Meet The Feast Light Spandau, an English-speaking Catholic community with Filipino roots in Berlin, Germany. Join us every third Sunday at 1:00 PM.';
 
 export const publicPageSeo: Record<string, PublicPageSeo> = {
 	[berlinCommunity.path]: {
@@ -51,6 +52,43 @@ export const publicPageSeo: Record<string, PublicPageSeo> = {
 			'Revisit Called To More, the 2025 Grand Feast Europe gathering in Oslo, Norway, with the event programme and a message from Feast Oslo.'
 	}
 };
+
+const eventDetails = [
+	{
+		route: 'faq',
+		label: 'Attendee FAQ',
+		description: 'Find answers about tickets, entry and event details for '
+	},
+	{ route: 'shop', label: 'Merchandise', description: 'Browse event merchandise for ' },
+	{
+		route: 'conditions',
+		label: 'Terms and Conditions',
+		description: 'Read the event and ticket terms for '
+	},
+	{
+		route: 'privacy',
+		label: 'Privacy Policy',
+		description: 'Read how attendee information is handled for '
+	}
+] as const;
+
+export function getPublicPageSeo(pathname: string, eventId?: string): PublicPageSeo | undefined {
+	const landingPage = publicPageSeo[pathname];
+	if (landingPage) return landingPage;
+
+	const event = getPublicEventPage(eventId);
+	if (!event) return;
+
+	const routes = publicRoutes(event.eventId);
+	const detail = eventDetails.find(({ route }) => routes[route] === pathname);
+	if (!detail) return;
+
+	const eventTitle = event.footerTitle.replace(/\s+/g, ' ').trim();
+	return {
+		title: detail.label + ' | ' + eventTitle,
+		description: detail.description + eventTitle + '.'
+	};
+}
 
 const berlinUrl = publicSiteOrigin + berlinCommunity.path;
 const berlinOrganization = {

@@ -37,7 +37,7 @@
 				<a href={berlinCommunity.path} class="events-index-entry mt-5 block px-5 py-4 transition">
 					<p class="text-xl font-black text-slate-950">{berlinCommunity.name}</p>
 					<p class="mt-1 text-sm font-semibold text-slate-500">
-						{berlinCommunity.location}
+						{berlinCommunity.location} · English-speaking Catholic gatherings
 					</p>
 				</a>
 			</section>

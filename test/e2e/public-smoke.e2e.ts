@@ -43,6 +43,8 @@ test.describe('public deployment smoke', () => {
 		).toBeVisible();
 		await expect(page.locator('time[datetime^="2027-"]')).toHaveCount(12);
 		await expect(page.getByText('Bayernallee 28')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'The Feast in Berlin, Germany' })).toBeVisible();
+		await expect(page.getByText(/Filipino community in Germany/)).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Sunday Mass' })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Visit the parish website' })).toHaveAttribute(
 			'href',
@@ -148,6 +150,11 @@ test.describe('public deployment smoke', () => {
 			await page.goto(eventPath(pathname));
 
 			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+			await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+			await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+				'href',
+				'https://grandfeast.eu' + eventPath(pathname)
+			);
 		});
 	}
 
