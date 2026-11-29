@@ -49,12 +49,20 @@ test.describe('public deployment smoke', () => {
 			'https://www.heiliggeist-berlin.de/'
 		);
 		await expect(page.getByRole('link', { name: 'Get directions on Google Maps' })).toBeVisible();
-		const socials = page.getByRole('navigation', { name: 'Feast Light Spandau social links' });
-		await expect(socials.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+		const socials = page
+			.locator('main footer')
+			.getByRole('navigation', { name: 'Feast Light Spandau social links' });
+		await expect(socials.getByRole('link', { name: 'Follow us on Facebook' })).toHaveAttribute(
 			'href',
 			'https://www.facebook.com/people/Feast-Light-Spandau/61591730777456/'
 		);
 		await expect(socials.getByRole('link', { name: 'Message us on Messenger' })).toHaveAttribute(
+			'href',
+			'https://m.me/61591730777456'
+		);
+		const prayer = page.getByRole('region', { name: 'Need a prayer?' });
+		await expect(prayer).toBeVisible();
+		await expect(prayer.getByRole('link', { name: 'Send a prayer request' })).toHaveAttribute(
 			'href',
 			'https://m.me/61591730777456'
 		);

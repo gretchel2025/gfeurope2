@@ -3,6 +3,7 @@
 	import { berlinOrganizationJsonLd } from '$lib/publicSeo';
 
 	const { calendarYear, venue } = berlinCommunity;
+	const messengerIcon = '/events/germany/berlin/messenger.svg';
 	const monthName = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
 	const fullDate = new Intl.DateTimeFormat('en-GB', {
 		weekday: 'long',
@@ -31,25 +32,13 @@
 <main class="berlin-page">
 	<div class="page-grid">
 		<header class="intro">
-			<div class="intro-brand">
-				<img
-					class="community-logo"
-					src={berlinCommunity.logoPath}
-					alt="The Feast Light Spandau logo"
-					width="938"
-					height="938"
-				/>
-				<nav class="social-links" aria-label="Feast Light Spandau social links">
-					<a class="button button-secondary" href={berlinCommunity.facebookUrl}>Facebook</a>
-					<a
-						class="button button-secondary"
-						href={berlinCommunity.messengerUrl}
-						aria-label="Message us on Messenger"
-					>
-						Messenger
-					</a>
-				</nav>
-			</div>
+			<img
+				class="community-logo"
+				src={berlinCommunity.logoPath}
+				alt="The Feast Light Spandau logo"
+				width="938"
+				height="938"
+			/>
 			<h1>{berlinCommunity.name}</h1>
 			<p class="location">{berlinCommunity.location}</p>
 
@@ -127,6 +116,20 @@
 			></iframe>
 		</section>
 
+		<section class="prayer" aria-labelledby="prayer-title">
+			<div>
+				<h2 id="prayer-title">Need a prayer?</h2>
+				<p>
+					Life can feel like a lot sometimes. If something’s weighing on you, we’d love to pray with
+					you. Share as much or as little as you feel comfortable with.
+				</p>
+			</div>
+			<a class="button button-secondary" href={berlinCommunity.messengerUrl}>
+				<img class="social-icon" src={messengerIcon} alt="" width="18" height="18" />
+				Send a prayer request
+			</a>
+		</section>
+
 		<footer class="affiliation">
 			<div>
 				<h2>The Feast in Berlin</h2>
@@ -135,15 +138,39 @@
 					Family, founded by Bro. Bo Sanchez in the Philippines. If you’re looking for a Filipino community
 					in Berlin, we’d love to meet you.
 				</p>
+				<nav aria-label="More about The Feast">
+					<a class="button button-primary" href="https://feast.ph/">
+						feast.ph <span aria-hidden="true">↗</span>
+					</a>
+					<a class="button button-secondary" href="/events">
+						Grand Feast Europe events <span aria-hidden="true">→</span>
+					</a>
+				</nav>
 			</div>
-			<nav aria-label="More about The Feast">
-				<a class="button button-primary" href="https://feast.ph/">
-					feast.ph <span aria-hidden="true">↗</span>
-				</a>
-				<a class="button button-secondary" href="/events">
-					Grand Feast Europe events <span aria-hidden="true">→</span>
-				</a>
-			</nav>
+			<div>
+				<h2>Stay connected</h2>
+				<nav class="social-links" aria-label="Feast Light Spandau social links">
+					<a class="button button-secondary" href={berlinCommunity.facebookUrl}>
+						<img
+							class="social-icon"
+							src="/events/germany/berlin/facebook.svg"
+							alt=""
+							width="18"
+							height="18"
+						/>
+						<span>Follow us on Facebook</span>
+					</a>
+					<a
+						class="button button-secondary"
+						href={berlinCommunity.messengerUrl}
+						aria-label="Message us on Messenger"
+						title="Message us on Messenger"
+					>
+						<img class="social-icon" src={messengerIcon} alt="" width="18" height="18" />
+						<span>Message us</span>
+					</a>
+				</nav>
+			</div>
 		</footer>
 	</div>
 </main>
@@ -174,6 +201,7 @@
 			'intro photo'
 			'calendar calendar'
 			'venue venue'
+			'prayer prayer'
 			'affiliation affiliation';
 		gap: clamp(0.75rem, 2vw, 1.25rem);
 		width: min(calc(100% - clamp(1.5rem, 6vw, 6rem)), 75rem);
@@ -187,32 +215,21 @@
 		background: var(--feast-surface);
 	}
 
-	.intro-brand {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.65rem;
-		margin-bottom: 0.9rem;
-	}
-
 	.community-logo {
 		display: block;
-		flex: none;
 		width: clamp(4.65rem, 8vw, 6.65rem);
 		height: auto;
-		margin: -0.45rem 0 0 -0.45rem;
-	}
-
-	.social-links {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.4rem;
+		margin: -0.45rem 0 0.9rem -0.45rem;
 	}
 
 	.social-links .button {
+		gap: 0.4rem;
 		padding-inline: 0.65rem;
 		font-size: 0.82rem;
+	}
+
+	.social-icon {
+		flex: none;
 	}
 
 	h1,
@@ -404,6 +421,7 @@
 	}
 
 	.venue,
+	.prayer,
 	.affiliation {
 		padding: var(--panel-inset);
 		border-radius: var(--panel-radius);
@@ -458,6 +476,7 @@
 	}
 
 	.sunday-mass p,
+	.prayer p,
 	.affiliation p {
 		margin-top: 0.45rem;
 		color: var(--feast-muted);
@@ -468,19 +487,34 @@
 		margin-top: 0.75rem;
 	}
 
+	.prayer,
 	.affiliation {
 		display: flex;
-		grid-area: affiliation;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem 2rem;
 	}
 
+	.prayer {
+		grid-area: prayer;
+		background: var(--feast-coral-light);
+	}
+
+	.prayer a {
+		background: var(--feast-surface);
+	}
+
+	.affiliation {
+		grid-area: affiliation;
+		align-items: flex-start;
+	}
+
 	.affiliation h2 {
 		font-size: clamp(1.35rem, 2.5vw, 1.9rem);
 	}
 
+	.prayer p,
 	.affiliation p {
 		max-width: 62ch;
 	}
@@ -489,12 +523,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;
+		margin-top: 0.85rem;
 	}
 
 	@media (max-width: 52rem) {
 		.page-grid {
 			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas: 'intro' 'calendar' 'photo' 'venue' 'affiliation';
+			grid-template-areas: 'intro' 'calendar' 'photo' 'venue' 'prayer' 'affiliation';
 		}
 
 		.venue-photo {
