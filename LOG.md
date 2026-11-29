@@ -7,6 +7,8 @@ test sends, site availability checks, or command-only housekeeping.
 
 - Added the Feast Light Berlin-Spandau community page and its 2027 calendar under
   /events/germany/berlin. The site root temporarily redirects to the Berlin page.
+- Resumed the paused 77 Labs Test Supabase project so the staging app could run
+  its release checks.
 
 ## 2026-09-24
 
