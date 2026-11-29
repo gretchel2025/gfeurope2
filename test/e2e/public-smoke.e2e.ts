@@ -15,6 +15,21 @@ test.describe('public deployment smoke', () => {
 
 		await expect(page).toHaveURL(/\/events\/germany\/berlin\?utm_source=smoke$/);
 		await expect(page.getByRole('heading', { name: 'The Feast Light Spandau' })).toBeVisible();
+		await expect(page).toHaveTitle('The Feast Light Spandau | Catholic Community in Berlin');
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			'href',
+			'https://grandfeast.eu/events/germany/berlin'
+		);
+		const organization = JSON.parse(
+			(await page.locator('script[type="application/ld+json"]').textContent()) ?? ''
+		);
+		expect(organization).toMatchObject({
+			name: 'The Feast Light Spandau',
+			parentOrganization: {
+				name: 'The Feast',
+				parentOrganization: { name: 'Light of Jesus Family', founder: { name: 'Bo Sanchez' } }
+			}
+		});
 		await expect(
 			page.getByText(/international, English-speaking Catholic community in Berlin/)
 		).toBeVisible();
@@ -22,7 +37,7 @@ test.describe('public deployment smoke', () => {
 		await expect(page.getByText(/every third Sunday of the month/i)).toBeVisible();
 		await expect(
 			page
-				.locator('main > section')
+				.locator('.page-grid > section')
 				.first()
 				.getByRole('heading', { name: /gathering calendar/i })
 		).toBeVisible();
@@ -34,7 +49,12 @@ test.describe('public deployment smoke', () => {
 			'https://www.heiliggeist-berlin.de/'
 		);
 		await expect(page.getByRole('link', { name: 'Get directions on Google Maps' })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Message us on Messenger' })).toHaveAttribute(
+		const socials = page.getByRole('navigation', { name: 'Feast Light Spandau social links' });
+		await expect(socials.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+			'href',
+			'https://www.facebook.com/people/Feast-Light-Spandau/61591730777456/'
+		);
+		await expect(socials.getByRole('link', { name: 'Message us on Messenger' })).toHaveAttribute(
 			'href',
 			'https://m.me/61591730777456'
 		);
@@ -62,10 +82,32 @@ test.describe('public deployment smoke', () => {
 		await expect(archivedEvent.getByRole('button', { name: 'View event' })).toBeDisabled();
 	});
 
+	test('the sitemap lists the Berlin community and public event pages', async ({ page }) => {
+		const sitemap = await page.request.get('/sitemap.xml');
+		expect(sitemap.ok()).toBe(true);
+		expect(sitemap.headers()['content-type']).toContain('application/xml');
+		const xml = await sitemap.text();
+		for (const path of [
+			'/events/germany/berlin',
+			'/events',
+			'/events/gfeu2026',
+			'/events/jewels2026',
+			'/events/gfeu2025'
+		]) {
+			expect(xml).toContain('<loc>https://grandfeast.eu' + path + '</loc>');
+		}
+
+		const robots = await page.request.get('/robots.txt');
+		expect(robots.ok()).toBe(true);
+		expect(await robots.text()).toContain('Sitemap: https://grandfeast.eu/sitemap.xml');
+	});
+
 	test('active public event page loads', async ({ page }) => {
 		await page.goto(homeEventPath());
 
 		await expect(page).toHaveURL(expectPath(homeEventPath()));
+		await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+		await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
 		await expectHomeEventContent(page);
 	});
 

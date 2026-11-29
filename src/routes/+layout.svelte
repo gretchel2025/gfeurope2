@@ -10,6 +10,7 @@
 		type PublicEventNavTarget,
 		type PublicEventPageConfig
 	} from '$lib/publicEvents';
+	import { publicPageSeo, publicSiteOrigin } from '$lib/publicSeo';
 	import '../app.css';
 
 	type AdminThemeEvent = {
@@ -95,6 +96,10 @@
 		$page.url.pathname === '/signin';
 	$: isEventsIndex = $page.url.pathname === '/events';
 	$: isBerlinCommunityPage = $page.route.id === berlinCommunity.path;
+	$: seo = $page.status < 400 ? publicPageSeo[$page.url.pathname] : undefined;
+	$: canonicalUrl = publicSiteOrigin + $page.url.pathname;
+	$: isPreviewHost =
+		$page.url.hostname !== 'grandfeast.eu' && $page.url.hostname !== 'www.grandfeast.eu';
 	$: publicHomeHref = isEventsIndex ? '/events' : publicNav.home;
 	$: publicShellVariant = activePublicEventPage?.shellVariant ?? 'grand-feast';
 	$: publicHeaderKicker = activePublicEventPage
@@ -115,11 +120,31 @@
 </script>
 
 <svelte:head>
-	<title>
-		{isBerlinCommunityPage
-			? berlinCommunity.name + ' | International Catholic Community in Berlin'
-			: 'Grand Feast Europe'}
-	</title>
+	<title>{seo?.title ?? 'Grand Feast Europe'}</title>
+	{#if seo}
+		<meta name="description" content={seo.description} />
+		<link rel="canonical" href={canonicalUrl} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Grand Feast Europe" />
+		<meta property="og:title" content={seo.title} />
+		<meta property="og:description" content={seo.description} />
+		<meta property="og:url" content={canonicalUrl} />
+		{#if seo.image}
+			<meta property="og:image" content={publicSiteOrigin + seo.image.path} />
+			<meta property="og:image:secure_url" content={publicSiteOrigin + seo.image.path} />
+			<meta property="og:image:width" content={String(seo.image.width)} />
+			<meta property="og:image:height" content={String(seo.image.height)} />
+			<meta property="og:image:alt" content={seo.image.alt} />
+			<meta name="twitter:card" content="summary_large_image" />
+			<meta name="twitter:title" content={seo.title} />
+			<meta name="twitter:description" content={seo.description} />
+			<meta name="twitter:image" content={publicSiteOrigin + seo.image.path} />
+			<meta name="twitter:image:alt" content={seo.image.alt} />
+		{/if}
+	{/if}
+	{#if isPreviewHost || isNeutralSiteRoute || $page.url.pathname.startsWith('/auth/')}
+		<meta name="robots" content="noindex" />
+	{/if}
 </svelte:head>
 
 {#if isBerlinCommunityPage}

@@ -9,6 +9,7 @@ test sends, site availability checks, or command-only housekeeping.
   /events/germany/berlin with the community logo, monthly schedule, venue map, church photo,
   and a direct Messenger link.
   The site root temporarily redirects to the Berlin page.
+  Refreshed the landing page and added search metadata and a sitemap for public pages.
 - Resumed the paused 77 Labs Test Supabase project so the staging app could run
   its release checks.
 

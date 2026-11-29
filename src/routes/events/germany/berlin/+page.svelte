@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { berlinCommunity } from '$lib/berlinCommunity';
+	import { berlinOrganizationJsonLd } from '$lib/publicSeo';
 
-	const description =
-		berlinCommunity.name + ' is ' + berlinCommunity.identity + '. See our gathering calendar.';
 	const { calendarYear, venue } = berlinCommunity;
-	const formatDate = new Intl.DateTimeFormat('en-GB', {
+	const monthName = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+	const fullDate = new Intl.DateTimeFormat('en-GB', {
+		weekday: 'long',
 		day: 'numeric',
 		month: 'long',
+		year: 'numeric',
 		timeZone: 'UTC'
 	});
 	const gatheringDates = Array.from({ length: 12 }, (_, month) => {
@@ -14,87 +16,108 @@
 		const daysUntilFirstSunday = (7 - firstDay.getUTCDay()) % 7;
 		return new Date(Date.UTC(calendarYear, month, 15 + daysUntilFirstSunday));
 	});
+	const addressCity = venue.postalCode + ' ' + berlinCommunity.location;
 	const mapLocation = encodeURIComponent(
-		'Heilig-Geist-Kirche, ' + venue.street + ', ' + venue.city
+		'Heilig-Geist-Kirche, ' + venue.street + ', ' + addressCity
 	);
 	const mapEmbedUrl = 'https://www.google.com/maps?q=' + mapLocation + '&z=16&output=embed';
 	const directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + mapLocation;
 </script>
 
 <svelte:head>
-	<meta name="description" content={description} />
-	<link rel="canonical" href={'https://grandfeast.eu' + berlinCommunity.path} />
+	{@html berlinOrganizationJsonLd}
 </svelte:head>
 
 <main class="berlin-page">
-	<header class="intro">
-		<div class="inner intro-layout">
-			<div class="intro-title">
-				<h1>{berlinCommunity.name}</h1>
-				<p class="location">{berlinCommunity.location}</p>
+	<div class="page-grid">
+		<header class="intro">
+			<div class="intro-brand">
+				<img
+					class="community-logo"
+					src={berlinCommunity.logoPath}
+					alt="The Feast Light Spandau logo"
+					width="938"
+					height="938"
+				/>
+				<nav class="social-links" aria-label="Feast Light Spandau social links">
+					<a class="button button-secondary" href={berlinCommunity.facebookUrl}>Facebook</a>
+					<a
+						class="button button-secondary"
+						href={berlinCommunity.messengerUrl}
+						aria-label="Message us on Messenger"
+					>
+						Messenger
+					</a>
+				</nav>
 			</div>
-			<img
-				class="community-logo"
-				src="/events/germany/berlin/feast-light-spandau-logo.png"
-				alt="The Feast Light Spandau logo"
-				width="938"
-				height="938"
-			/>
-			<div class="intro-details">
-				<div class="welcome">
-					<h2>Mabuhay and welcome!</h2>
-					<p>
-						We’re {berlinCommunity.identity}. Whether you’ve just arrived in the city, grew up here,
-						or know The Feast from the Philippines, you’re welcome to pray, worship, and share a
-						meal with us. People of every nationality are welcome, and you can come on your own or
-						with family and friends.
-					</p>
-				</div>
-				<p class="meeting">
-					Every third Sunday of the month at <time datetime="13:00">1:00 PM</time> Berlin time.
+			<h1>{berlinCommunity.name}</h1>
+			<p class="location">{berlinCommunity.location}</p>
+
+			<div class="welcome">
+				<h2>Mabuhay and welcome!</h2>
+				<p>
+					We’re {berlinCommunity.identity} with Filipino roots. New to Germany or Berlin born? Come for
+					prayer, worship, and a shared meal. Come solo, bring a friend, or make it a family Sunday.
 				</p>
 			</div>
-		</div>
-	</header>
 
-	<section class="calendar inner" aria-labelledby="calendar-title">
-		<h2 id="calendar-title">{calendarYear} gathering calendar</h2>
-		<ol class="months" aria-label={'Gathering dates in ' + calendarYear}>
-			{#each gatheringDates as date}
-				<li>
-					<time datetime={date.toISOString().slice(0, 10)}>{formatDate.format(date)}</time>
-				</li>
-			{/each}
-		</ol>
-	</section>
+			<div class="intro-actions">
+				<a class="button button-primary" href="#calendar"
+					>See the dates <span aria-hidden="true">↓</span></a
+				>
+				<p class="meeting">
+					Every third Sunday of the month<br />
+					<strong><time datetime="13:00">1:00 PM</time> Berlin time</strong>
+				</p>
+			</div>
+		</header>
 
-	<section class="venue inner" aria-labelledby="venue-title">
-		<div class="venue-header">
-			<div>
-				<h2 id="venue-title">Where we gather</h2>
+		<section class="calendar" id="calendar" aria-labelledby="calendar-title">
+			<h2 id="calendar-title">{calendarYear} gathering calendar</h2>
+			<ol class="months" aria-label={'Gathering dates in ' + calendarYear}>
+				{#each gatheringDates as date}
+					<li>
+						<time datetime={date.toISOString().slice(0, 10)} aria-label={fullDate.format(date)}>
+							<span class="month-day">{date.getUTCDate()}</span>
+							<span class="month-name">{monthName.format(date)}</span>
+						</time>
+					</li>
+				{/each}
+			</ol>
+		</section>
+
+		<figure class="venue-photo">
+			<img src={venue.photoPath} alt={venue.photoAlt} width="1280" height="1036" loading="lazy" />
+			<figcaption>
+				<strong>Heilig-Geist-Kirche</strong>
+				<span>Church entrance photographed by Bodo Kubrak</span>
+			</figcaption>
+		</figure>
+
+		<section class="venue" aria-labelledby="venue-title">
+			<div class="venue-info">
+				<h2 id="venue-title">Come hang out with us</h2>
 				<address>
 					<strong>{venue.name}</strong><br />
 					{venue.churchName}<br />
 					{venue.street}<br />
-					{venue.city}
+					{addressCity}
 				</address>
+				<a class="button button-primary venue-directions" href={directionsUrl}>
+					Get directions on Google Maps
+				</a>
+
+				<div class="sunday-mass">
+					<h3>Sunday Mass</h3>
+					<p>
+						The parish celebrates Mass every Sunday at <time datetime="15:30">3:30 PM</time> in English,
+						German, and Tagalog. Come say hi in the parish hall after Mass.
+					</p>
+					<a class="button button-secondary" href="https://www.heiliggeist-berlin.de/">
+						Visit the parish website <span aria-hidden="true">↗</span>
+					</a>
+				</div>
 			</div>
-			<div class="venue-actions">
-				<a class="directions" href={directionsUrl}>Get directions on Google Maps</a>
-				<a class="messenger" href={berlinCommunity.messengerUrl}>Message us on Messenger</a>
-			</div>
-		</div>
-		<div class="venue-media">
-			<figure>
-				<img
-					src="/events/germany/berlin/heilig-geist-kirche.jpg"
-					alt="Entrance to Heilig-Geist-Kirche in Berlin"
-					width="1280"
-					height="1036"
-					loading="lazy"
-				/>
-				<figcaption>Church entrance photographed by Bodo Kubrak</figcaption>
-			</figure>
 			<iframe
 				src={mapEmbedUrl}
 				title="Google Maps showing Heilig-Geist-Kirche at Bayernallee 28, Berlin"
@@ -102,24 +125,27 @@
 				referrerpolicy="no-referrer"
 				allowfullscreen
 			></iframe>
-		</div>
-		<div class="sunday-mass">
-			<h3>Sunday Mass</h3>
-			<p>
-				The parish celebrates Mass every Sunday at <time datetime="15:30">3:30 PM</time> in English,
-				German, and Tagalog. Come and meet us in the parish hall after Mass.
-			</p>
-			<a href="https://www.heiliggeist-berlin.de/">Visit the parish website</a>
-		</div>
-	</section>
+		</section>
 
-	<footer class="affiliation inner">
-		<p>
-			{berlinCommunity.name} is part of The Feast, a gathering of the Light of Jesus Family founded by
-			Bro. Bo Sanchez.
-		</p>
-		<a href="https://feast.ph/">feast.ph</a>
-	</footer>
+		<footer class="affiliation">
+			<div>
+				<h2>The Feast in Berlin</h2>
+				<p>
+					{berlinCommunity.name} is part of The Feast, a Catholic prayer gathering of the Light of Jesus
+					Family, founded by Bro. Bo Sanchez in the Philippines. If you’re looking for a Filipino community
+					in Berlin, we’d love to meet you.
+				</p>
+			</div>
+			<nav aria-label="More about The Feast">
+				<a class="button button-primary" href="https://feast.ph/">
+					feast.ph <span aria-hidden="true">↗</span>
+				</a>
+				<a class="button button-secondary" href="/events">
+					Grand Feast Europe events <span aria-hidden="true">→</span>
+				</a>
+			</nav>
+		</footer>
+	</div>
 </main>
 
 <style>
@@ -132,281 +158,365 @@
 		--feast-line: #e1e2e4;
 		--feast-surface: #fff;
 		--feast-panel: #f4f4f5;
-		--panel-inset: clamp(1rem, 3.5vw, 3rem);
-
+		--panel-inset: clamp(1.25rem, 3.75vw, 3.2rem);
+		--panel-radius: 1.2rem;
 		min-height: 100vh;
+		padding-block: clamp(0.8rem, 2.5vw, 2rem);
 		background: var(--feast-panel);
 		color: var(--feast-ink);
 		font-family: system-ui, sans-serif;
 	}
 
-	.inner {
-		width: min(100% - clamp(2rem, 9vw, 8rem), 68rem);
+	.page-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+		grid-template-areas:
+			'intro photo'
+			'calendar calendar'
+			'venue venue'
+			'affiliation affiliation';
+		gap: clamp(0.75rem, 2vw, 1.25rem);
+		width: min(calc(100% - clamp(1.5rem, 6vw, 6rem)), 75rem);
 		margin-inline: auto;
 	}
 
 	.intro {
-		padding-block: clamp(0.85rem, 2.4vw, 1.75rem);
-	}
-
-	.intro-layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) clamp(11rem, 23vw, 17rem);
-		grid-template-areas: 'title logo' 'details logo';
-		align-items: center;
-		gap: 1.2rem clamp(1rem, 4vw, 3rem);
+		grid-area: intro;
 		padding: var(--panel-inset);
-		border-radius: 1rem;
+		border-radius: var(--panel-radius);
 		background: var(--feast-surface);
 	}
 
-	.intro-title {
-		grid-area: title;
+	.intro-brand {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.65rem;
+		margin-bottom: 0.9rem;
 	}
 
 	.community-logo {
-		grid-area: logo;
 		display: block;
-		width: 100%;
+		flex: none;
+		width: clamp(4.65rem, 8vw, 6.65rem);
 		height: auto;
-		background: var(--feast-surface);
+		margin: -0.45rem 0 0 -0.45rem;
 	}
 
-	.intro-details {
-		grid-area: details;
+	.social-links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.4rem;
 	}
 
-	.location {
-		margin: 0.65rem 0 0;
-		color: var(--feast-muted);
-		font-size: 0.95rem;
-		font-weight: 650;
+	.social-links .button {
+		padding-inline: 0.65rem;
+		font-size: 0.82rem;
+	}
+
+	h1,
+	h2,
+	h3,
+	p {
+		margin: 0;
 	}
 
 	h1 {
-		max-width: 16ch;
-		margin: 0;
+		max-width: 14ch;
+		font-size: clamp(2.55rem, 5.65vw, 5.35rem);
+		font-weight: 850;
+		letter-spacing: -0.068em;
+		line-height: 0.99;
 		text-wrap: balance;
-		font-size: clamp(2.55rem, 6.4vw, 5.35rem);
-		font-weight: 800;
-		letter-spacing: -0.06em;
-		line-height: 1.01;
+	}
+
+	.location {
+		margin-top: 0.65rem;
+		color: var(--feast-red-ink);
+		font-size: 0.96rem;
+		font-weight: 700;
+	}
+
+	h2 {
+		font-size: clamp(1.7rem, 3.35vw, 2.85rem);
+		font-weight: 825;
+		letter-spacing: -0.05em;
+		line-height: 1.05;
+		text-wrap: balance;
 	}
 
 	.welcome {
-		max-width: 43rem;
-		font-size: clamp(1rem, 1.7vw, 1.15rem);
-		line-height: 1.65;
+		max-width: 36rem;
+		margin-top: clamp(1.3rem, 3vw, 2.2rem);
 	}
 
 	.welcome h2 {
-		font-size: clamp(1.35rem, 2.8vw, 2rem);
-		letter-spacing: -0.025em;
+		font-size: clamp(1.25rem, 2vw, 1.75rem);
+		letter-spacing: -0.03em;
 	}
 
 	.welcome p {
-		margin: 0.65rem 0 0;
+		margin-top: 0.6rem;
 		color: var(--feast-muted);
+		font-size: clamp(1rem, 1.45vw, 1.13rem);
+		line-height: 1.55;
+	}
+
+	.intro-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.7rem 1.1rem;
+		margin-top: 1.5rem;
+	}
+
+	.button {
+		display: inline-flex;
+		min-height: 2.8rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.8rem;
+		padding: 0.62rem 1rem;
+		border: 1px solid transparent;
+		border-radius: 0.6rem;
+		font-size: 0.9rem;
+		font-weight: 750;
+		line-height: 1.4;
+		text-align: center;
+	}
+
+	.button-primary {
+		background: var(--feast-coral);
+		color: var(--feast-ink);
+	}
+
+	.button-primary:hover {
+		background: #f37576;
+	}
+
+	.button-secondary {
+		border-color: var(--feast-line);
+		background: var(--feast-panel);
+		color: var(--feast-ink);
+	}
+
+	.button-secondary:hover {
+		background: var(--feast-line);
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--feast-red-ink);
+		outline-offset: 0.2rem;
 	}
 
 	.meeting {
-		width: fit-content;
-		margin: 1.25rem 0 0;
-		padding: 0.75rem 0.95rem;
-		border-radius: 0.5rem;
-		background: var(--feast-coral-light);
-		color: var(--feast-red-ink);
-		font-weight: 700;
-		line-height: 1.45;
+		color: var(--feast-muted);
+		font-size: 0.9rem;
+		line-height: 1.35;
 	}
 
-	.venue {
-		margin-block: clamp(0.85rem, 2.4vw, 1.75rem);
+	.meeting strong {
+		color: var(--feast-ink);
+	}
+
+	.venue-photo {
+		position: relative;
+		grid-area: photo;
+		min-height: 17rem;
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--panel-radius);
+		background: var(--feast-muted);
+	}
+
+	.venue-photo img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 60% 50%;
+	}
+
+	.venue-photo figcaption {
+		position: absolute;
+		inset: auto 0 0;
+		display: grid;
+		gap: 0.25rem;
+		padding: 3rem clamp(1.25rem, 3vw, 2rem) 1.2rem;
+		background: linear-gradient(transparent, #161616e8);
+		color: white;
+	}
+
+	.venue-photo figcaption strong {
+		font-size: clamp(1.2rem, 2.25vw, 1.65rem);
+		letter-spacing: -0.025em;
+	}
+
+	.venue-photo figcaption span {
+		font-size: 0.75rem;
+	}
+
+	.calendar {
+		grid-area: calendar;
 		padding: var(--panel-inset);
-		border-radius: 1rem;
+		scroll-margin-top: 0.8rem;
+		border-radius: var(--panel-radius);
+		background: radial-gradient(ellipse at top right, #bd3644, var(--feast-red-ink) 71%);
+		color: white;
+	}
+
+	.months {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: clamp(0.4rem, 1vw, 0.75rem);
+		margin: 1.35rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.months li {
+		border: 1px solid #ffffff50;
+		border-radius: 0.6rem;
+		background: #ffffff14;
+	}
+
+	.months time {
+		display: flex;
+		align-items: baseline;
+		gap: clamp(0.25rem, 0.7vw, 0.6rem);
+		padding: clamp(0.55rem, 1.4vw, 0.95rem);
+	}
+
+	.month-day {
+		font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+		font-weight: 800;
+		letter-spacing: -0.05em;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.month-name {
+		color: var(--feast-coral-light);
+		font-size: clamp(0.7rem, 1.2vw, 0.92rem);
+		font-weight: 700;
+	}
+
+	.venue,
+	.affiliation {
+		padding: var(--panel-inset);
+		border-radius: var(--panel-radius);
 		background: var(--feast-surface);
 	}
 
-	.venue-header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1rem 2rem;
-		margin-bottom: 1.5rem;
+	.venue {
+		display: grid;
+		grid-area: venue;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(1.1rem, 3.5vw, 3rem);
+	}
+
+	.venue h2,
+	.affiliation h2 {
+		text-wrap: wrap;
 	}
 
 	address {
-		margin-top: 0.85rem;
+		margin-top: 1rem;
 		color: var(--feast-muted);
 		font-style: normal;
-		line-height: 1.65;
+		line-height: 1.55;
 	}
 
 	address strong {
 		color: var(--feast-ink);
 	}
 
-	.venue-actions {
+	.venue-directions {
+		margin-block: 1rem;
+	}
+
+	.venue iframe {
+		width: 100%;
+		min-height: 20rem;
+		height: 100%;
+		border: 1px solid var(--feast-line);
+		border-radius: 0.8rem;
+		background: var(--feast-panel);
+	}
+
+	.sunday-mass {
+		padding: 1rem;
+		border-radius: 0.65rem;
+		background: var(--feast-coral-light);
+	}
+
+	.sunday-mass h3 {
+		font-size: 1.1rem;
+		font-weight: 800;
+	}
+
+	.sunday-mass p,
+	.affiliation p {
+		margin-top: 0.45rem;
+		color: var(--feast-muted);
+		line-height: 1.55;
+	}
+
+	.sunday-mass .button {
+		margin-top: 0.75rem;
+	}
+
+	.affiliation {
+		display: flex;
+		grid-area: affiliation;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+
+	.affiliation h2 {
+		font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+	}
+
+	.affiliation p {
+		max-width: 62ch;
+	}
+
+	.affiliation nav {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;
 	}
 
-	.venue-actions a {
-		padding: 0.75rem 1rem;
-		border: 1px solid transparent;
-		border-radius: 0.5rem;
-		color: var(--feast-ink);
-		font-size: 0.9rem;
-		font-weight: 700;
-		text-align: center;
-	}
-
-	.directions {
-		background: var(--feast-coral);
-	}
-
-	.directions:hover {
-		background: #f37576;
-	}
-
-	.messenger {
-		border-color: var(--feast-line);
-		background: var(--feast-panel);
-	}
-
-	.messenger:hover {
-		background: var(--feast-line);
-	}
-
-	.venue-media {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
-	}
-
-	figure {
-		margin: 0;
-	}
-
-	.venue-media img,
-	.venue-media iframe {
-		display: block;
-		width: 100%;
-		min-height: 13rem;
-		aspect-ratio: 1280 / 1036;
-		border: 1px solid var(--feast-line);
-		border-radius: 0.5rem;
-		background: var(--feast-surface);
-	}
-
-	.venue-media img {
-		height: auto;
-		object-fit: cover;
-	}
-
-	figcaption {
-		margin-top: 0.45rem;
-		color: var(--feast-muted);
-		font-size: 0.78rem;
-	}
-
-	.sunday-mass {
-		margin-top: 1.75rem;
-		padding: clamp(1rem, 3vw, 1.5rem);
-		border: 1px solid var(--feast-line);
-		border-radius: 0.5rem;
-		background: var(--feast-surface);
-		line-height: 1.6;
-	}
-
-	.sunday-mass h3 {
-		margin: 0;
-		font-size: 1.15rem;
-		font-weight: 800;
-	}
-
-	.sunday-mass p {
-		margin: 0.5rem 0;
-		color: var(--feast-muted);
-	}
-
-	.calendar {
-		padding: var(--panel-inset);
-		border-radius: 1rem;
-		background: var(--feast-coral-light);
-	}
-
-	.calendar h2 {
-		padding-inline-start: 0.8rem;
-		border-inline-start: 0.3rem solid var(--feast-coral);
-	}
-
-	h2 {
-		margin: 0;
-		font-size: clamp(1.6rem, 4vw, 2.75rem);
-		font-weight: 800;
-		letter-spacing: -0.04em;
-		line-height: 1.16;
-	}
-
-	.months {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.75rem;
-		margin: 1.4rem 0 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.months li {
-		padding: 1rem;
-		border: 1px solid var(--feast-line);
-		border-radius: 0.5rem;
-		background: var(--feast-surface);
-		color: var(--feast-red-ink);
-		font-weight: 700;
-	}
-
-	.affiliation {
-		padding-block: 1.5rem 2.5rem;
-		border-top: 1px solid var(--feast-line);
-		color: var(--feast-muted);
-		line-height: 1.6;
-	}
-
-	.affiliation p {
-		margin: 0 0 0.45rem;
-	}
-
-	.affiliation a,
-	.sunday-mass a {
-		color: var(--feast-red-ink);
-		font-weight: 700;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-
-	@media (max-width: 48rem) {
-		.intro-layout {
-			grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 23vw, 7rem);
-			grid-template-areas: 'title logo' 'details details';
-			gap: 1.15rem 0.75rem;
+	@media (max-width: 52rem) {
+		.page-grid {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'intro' 'calendar' 'photo' 'venue' 'affiliation';
 		}
 
-		h1 {
-			font-size: clamp(1.65rem, 7vw, 3.35rem);
+		.venue-photo {
+			min-height: clamp(16rem, 54vw, 27rem);
 		}
-	}
 
-	@media (max-width: 40rem) {
-		.venue-media {
+		.venue {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
+		.venue iframe {
+			min-height: 16rem;
+		}
+	}
+
+	@media (max-width: 36rem) {
 		.months {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.months time {
+			padding-inline: 0.45rem;
 		}
 	}
 </style>
