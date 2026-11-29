@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { berlinCommunity } from '$lib/berlinCommunity';
 	import { publicRoutes } from '$lib/navigation/adminRoutes';
 	import { getEventDisplayTitle } from '$lib/domain/eventDisplay';
 	import { getPublicEventPage } from '$lib/publicEvents';
@@ -31,6 +32,16 @@
 		</header>
 
 		<div class="mt-8 space-y-8">
+			<section class="events-index-year px-6 py-6 sm:px-8">
+				<h2 class="text-3xl font-black text-slate-950">Communities</h2>
+				<a href={berlinCommunity.path} class="events-index-entry mt-5 block px-5 py-4 transition">
+					<p class="text-xl font-black text-slate-950">{berlinCommunity.name}</p>
+					<p class="mt-1 text-sm font-semibold text-slate-500">
+						{berlinCommunity.location}
+					</p>
+				</a>
+			</section>
+
 			{#each data.eventGroups as group}
 				<section class="events-index-year px-6 py-6 sm:px-8">
 					<h2 class="text-3xl font-black text-slate-950">{group.year}</h2>

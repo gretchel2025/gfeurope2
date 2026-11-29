@@ -1,7 +1,7 @@
-import { appConfig } from '$lib/infrastructure/config/env.server';
-import { publicRoutes } from '$lib/navigation/adminRoutes';
+import { berlinCommunity } from '$lib/berlinCommunity';
 import { redirect } from '@sveltejs/kit';
+import type { PageServerLoad } from './$types';
 
-export function load(): never {
-	throw redirect(308, publicRoutes(appConfig.appHomeEventId).home);
-}
+export const load: PageServerLoad = ({ url }) => {
+	throw redirect(307, berlinCommunity.path + url.search);
+};

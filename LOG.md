@@ -3,6 +3,11 @@
 Concise record of meaningful project changes. Do not log routine verification,
 test sends, site availability checks, or command-only housekeeping.
 
+## 2026-11-29
+
+- Added the Feast Light Berlin-Spandau community page and its 2027 calendar under
+  /events/germany/berlin. The site root temporarily redirects to the Berlin page.
+
 ## 2026-09-24
 
 - Added buyer email to the generated ticket-list XLSX export for event admin reports.

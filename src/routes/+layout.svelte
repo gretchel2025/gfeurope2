@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { berlinCommunity } from '$lib/berlinCommunity';
 	import { signOutCurrentUser as signOutAuth } from '$lib/infrastructure/auth/authClient';
 	import { adminIndexRoute, adminRoutes, publicRoutes } from '$lib/navigation/adminRoutes';
 	import {
@@ -93,6 +94,7 @@
 		$page.url.pathname.startsWith('/admin/global/') ||
 		$page.url.pathname === '/signin';
 	$: isEventsIndex = $page.url.pathname === '/events';
+	$: isBerlinCommunityPage = $page.route.id === berlinCommunity.path;
 	$: publicHomeHref = isEventsIndex ? '/events' : publicNav.home;
 	$: publicShellVariant = activePublicEventPage?.shellVariant ?? 'grand-feast';
 	$: publicHeaderKicker = activePublicEventPage
@@ -112,7 +114,17 @@
 	);
 </script>
 
-{#if isNeutralSiteRoute}
+<svelte:head>
+	<title>
+		{isBerlinCommunityPage
+			? berlinCommunity.name + ' | Filipino Catholic Community in Berlin'
+			: 'Grand Feast Europe'}
+	</title>
+</svelte:head>
+
+{#if isBerlinCommunityPage}
+	<slot />
+{:else if isNeutralSiteRoute}
 	<div class="admin-shell text-slate-950" style={adminThemeStyle}>
 		<header class="admin-header border-b border-slate-200/80 px-4 py-6 md:px-8">
 			<div

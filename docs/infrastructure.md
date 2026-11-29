@@ -179,7 +179,8 @@ pages, and global auth pages:
   and `/admin/global/users`
 - Global auth pages: `/signin`, `/auth/callback`, and `/unauthorized`
 
-The root path `/` redirects to `/events/<APP_EVENT_ID>`. Authentication remains global;
+The root path `/` temporarily redirects to `/events/germany/berlin`.
+Authentication remains global;
 protected admin URLs redirect to `/signin?redirectTo=<original admin URL>` and then
 return to that admin URL after sign-in. Old non-root URLs such as `/newbooking`, `/api`,
 `/privacy`, `/conditions`, and `/faq` are not canonical app routes after the event route
@@ -267,6 +268,7 @@ cleanup step.
 Important database env vars:
 
 - `APP_EVENT_ID`
+- `APP_HOME_EVENT_ID`, the default event id used in shared event navigation
 - `PUBLIC_SUPABASE_URL`
 - `PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`

@@ -10,18 +10,22 @@ test.describe('public deployment smoke', () => {
 		}
 	});
 
-	test('root redirects to the configured event', async ({ page }) => {
-		await page.goto('/');
+	test('root redirects to the Berlin community page', async ({ page }) => {
+		await page.goto('/?utm_source=smoke');
 
-		await expect(page).toHaveURL(expectPath(homeEventPath()));
-		await expectHomeEventContent(page);
+		await expect(page).toHaveURL(/\/events\/germany\/berlin\?utm_source=smoke$/);
+		await expect(page.getByRole('heading', { name: 'Feast Light Berlin-Spandau' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /gathering calendar/i })).toBeVisible();
 	});
 
 	test('events index lists registered public events', async ({ page }) => {
 		await page.goto('/events');
 
 		await expect(page.getByRole('heading', { name: 'Grand Feast Europe Events' })).toBeVisible();
-		await expect(page.locator(`a[href="${homeEventPath()}"]`)).toBeVisible();
+		await expect(page.getByRole('link', { name: /Feast Light Berlin-Spandau/ })).toHaveAttribute(
+			'href',
+			'/events/germany/berlin'
+		);
 		await expect(page.locator('a[href="/events/gfeu2025"]')).toHaveCount(0);
 
 		const archivedEvent = page.locator('.events-index-entry-disabled').filter({
